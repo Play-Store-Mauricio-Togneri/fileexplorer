@@ -61,6 +61,9 @@ Reserved for the owner — never part of the per-change loop, and run from the r
   The class captures rather than tests, so `../app/build.gradle.kts` keeps it out of every Gradle
   instrumentation run; the scripts start it on the device directly. To capture a screen again,
   start the emulator and run the script, from the repository's root, with the screen's name
+- `../firebase.json` lets browsers cache every `.webp`, `.png` and `.svg` for 30 days, against
+  Firebase's default hour for everything else. Images keep their file names when they change, so a
+  recaptured screenshot or new badge reaches returning visitors only once their copy expires
 
 ### Languages
 
