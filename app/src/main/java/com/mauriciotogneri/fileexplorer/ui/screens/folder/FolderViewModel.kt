@@ -867,11 +867,14 @@ class FolderViewModel(
         } catch (_: CancellationException) {
             dialog.clear()
             loadFiles()
-        } catch (e: SecurityException) {
+        } catch (_: SecurityException) {
+            // The destination's volume answered the space pre-flight, then dropped out of the
+            // storage list — or failed its path lookup with an I/O error — before the repository
+            // checked it: a removable volume leaving, as compress treats it. Environmental, not an
+            // app bug — show the toast but don't report it to Crashlytics.
             val actionName = if (mode == OperationMode.MOVE) "move" else "copy"
             AnalyticsTracker.trackDestinationPickerOperationFinished(actionName, false)
             AnalyticsTracker.trackOperationFailed(actionName, "invalid_target_path")
-            ErrorReporter.error(e, "file_operation", "invalid_target_path")
             dialog.clear()
             _events.emit(FolderUiEvent.ShowToastRes(R.string.error_invalid_target_path))
             loadFiles()

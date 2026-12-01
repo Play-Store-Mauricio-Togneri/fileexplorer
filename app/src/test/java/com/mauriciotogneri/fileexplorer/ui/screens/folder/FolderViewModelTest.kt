@@ -3301,6 +3301,42 @@ class FolderViewModelTest {
     }
 
     @Test
+    fun `copy refused for its destination shows an invalid target toast and is not reported`() = runTest {
+        // The same vanishing volume as the test above, a moment later: it still answered the space
+        // pre-flight, then dropped out of the storage list — or failed its path lookup with an I/O
+        // error — before the repository checked the destination. Device state, as it is for
+        // compress, so the user gets the toast and Crashlytics stays quiet.
+        coEvery { fileRepository.listFiles(any(), any(), any()) } returns testFiles
+        coEvery { fileRepository.totalSize(any()) } returns 0L
+        every { fileRepository.copyFiles(any(), any(), any(), any()) } returns flow {
+            throw SecurityException("Target directory is outside allowed storage paths")
+        }
+
+        val viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.toggleSelection(testFiles[1])
+        viewModel.onAction(FileAction.CopyTo)
+
+        viewModel.events.test {
+            viewModel.executeOperation("/storage/1234-5678/Target")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val event = awaitItem()
+            assertTrue(event is FolderUiEvent.ShowToastRes)
+            assertEquals(
+                R.string.error_invalid_target_path,
+                (event as FolderUiEvent.ShowToastRes).messageResId
+            )
+        }
+
+        assertNull(viewModel.state.value.operationProgress)
+        verify { AnalyticsTracker.trackOperationFailed("copy", "invalid_target_path") }
+        verify { AnalyticsTracker.trackDestinationPickerOperationFinished("copy", false) }
+        verify(exactly = 0) { ErrorReporter.error(any(), any(), any()) }
+    }
+
+    @Test
     fun `move that deletes source reports success`() = runTest {
         coEvery { fileRepository.listFiles(any(), any(), any()) } returns testFiles
         coEvery { fileRepository.totalSize(any()) } returns 0L
@@ -3977,7 +4013,7 @@ class FolderViewModelTest {
     }
 
     @Test
-    fun `a rename step refused for its destination reports an invalid target`() = runTest {
+    fun `a rename step refused for its destination shows an invalid target toast and is not reported`() = runTest {
         coEvery { fileRepository.listFiles(any(), any(), any()) } returns testFiles
         coEvery { fileRepository.totalSize(any()) } returns 0L
         coEvery { fileRepository.moveByRename(any(), any(), any(), any()) } throws
@@ -3997,7 +4033,7 @@ class FolderViewModelTest {
         verify(exactly = 0) { fileRepository.copyFiles(any(), any(), any(), any()) }
         verify { AnalyticsTracker.trackDestinationPickerOperationFinished("move", false) }
         verify { AnalyticsTracker.trackOperationFailed("move", "invalid_target_path", any(), any(), any()) }
-        verify { ErrorReporter.error(any(), "file_operation", "invalid_target_path") }
+        verify(exactly = 0) { ErrorReporter.error(any(), any(), any()) }
         assertNull(viewModel.state.value.operationProgress)
     }
 
