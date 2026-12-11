@@ -55,7 +55,7 @@ fun CreateFolderDialog(
     val hasCollision = isBasicValid && existingNames.contains(trimmedName)
     val isValid = isBasicValid && !hasCollision
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    BasicAlertDialog(onDismissRequest = onDismiss, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

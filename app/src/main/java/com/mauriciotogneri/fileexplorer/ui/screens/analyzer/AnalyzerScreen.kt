@@ -64,6 +64,7 @@ import com.mauriciotogneri.fileexplorer.activities.AnalyzerCategoryActivity
 import com.mauriciotogneri.fileexplorer.data.model.AnalyzerCategory
 import com.mauriciotogneri.fileexplorer.data.model.StorageDevice
 import com.mauriciotogneri.fileexplorer.data.util.FileSizeFormatter
+import com.mauriciotogneri.fileexplorer.ui.components.ButtonsOnlyDialogProperties
 import com.mauriciotogneri.fileexplorer.ui.components.storageIcon
 import com.mauriciotogneri.fileexplorer.ui.theme.AppBarTitleStyle
 import java.text.NumberFormat
@@ -169,6 +170,7 @@ fun AnalyzerScreen(
     if (uiState.showCancelConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::dismissCancelScan,
+            properties = ButtonsOnlyDialogProperties,
             title = { Text(stringResource(R.string.analyzer_stop_scanning_title)) },
             text = { Text(stringResource(R.string.analyzer_stop_scanning_message)) },
             confirmButton = {

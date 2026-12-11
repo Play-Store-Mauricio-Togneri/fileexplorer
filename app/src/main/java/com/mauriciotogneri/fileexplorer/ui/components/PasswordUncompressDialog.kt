@@ -55,7 +55,7 @@ fun PasswordUncompressDialog(
 
     val isValid = password.isNotEmpty()
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    BasicAlertDialog(onDismissRequest = onDismiss, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

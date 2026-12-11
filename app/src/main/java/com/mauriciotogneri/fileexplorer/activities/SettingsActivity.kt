@@ -101,6 +101,7 @@ import com.mauriciotogneri.fileexplorer.data.repository.FileRepository
 import com.mauriciotogneri.fileexplorer.data.repository.StorageRepository
 import com.mauriciotogneri.fileexplorer.data.source.AndroidStorageSource
 import com.mauriciotogneri.fileexplorer.data.util.AnalyticsTracker
+import com.mauriciotogneri.fileexplorer.ui.components.ButtonsOnlyDialogProperties
 import com.mauriciotogneri.fileexplorer.ui.components.swipeActionLabel
 import com.mauriciotogneri.fileexplorer.ui.screens.picker.DestinationPicker
 import com.mauriciotogneri.fileexplorer.ui.screens.settings.SettingsViewModel
@@ -928,6 +929,7 @@ internal fun ThemeSelectionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = stringResource(R.string.settings_theme),
@@ -988,6 +990,7 @@ internal fun StartupScreenSelectionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = stringResource(R.string.settings_startup),
@@ -1127,8 +1130,8 @@ internal fun SwipeRightActionSelectionDialog(
  * A radio list over [options], shared by the second-line and swipe-action dialogs, which differ only
  * in the enum they choose from.
  *
- * [onDismiss] backs the Cancel button and [onDismissRequest] a tap outside, matching the other
- * dialogs on this screen: only the button reports a cancellation.
+ * [onDismiss] backs the Cancel button, the only way to cancel: like every dialog, this one ignores
+ * back and taps outside, so [onDismissRequest] is never called.
  */
 @Composable
 private fun <T> OptionSelectionDialog(
@@ -1142,6 +1145,7 @@ private fun <T> OptionSelectionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = title,
@@ -1199,6 +1203,7 @@ internal fun ClearFavoritesConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = stringResource(R.string.settings_favorite_files_clear),
@@ -1236,6 +1241,7 @@ internal fun LocationsSelectionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = stringResource(R.string.settings_locations),
@@ -1333,6 +1339,7 @@ internal fun HomeSectionsOrderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = ButtonsOnlyDialogProperties,
         title = {
             Text(
                 text = stringResource(R.string.settings_home_sections),

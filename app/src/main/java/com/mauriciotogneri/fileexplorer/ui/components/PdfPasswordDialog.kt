@@ -42,8 +42,8 @@ import com.mauriciotogneri.fileexplorer.R
  * Asks for the password of an encrypted PDF. [wrongPassword] shows that the last attempt failed.
  * The field starts empty on every showing — the viewer hides the dialog while it tries a password
  * and shows a fresh one if the password was wrong — so a rejected password is never offered again.
- * Cancelling, by button, back or tapping outside, is [onCancel]: the document cannot be shown
- * without it.
+ * Cancelling, by its button (back and taps outside do nothing), is [onCancel]: the document cannot
+ * be shown without it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +71,7 @@ fun PdfPasswordDialog(
         }
     }
 
-    BasicAlertDialog(onDismissRequest = onCancel) {
+    BasicAlertDialog(onDismissRequest = onCancel, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

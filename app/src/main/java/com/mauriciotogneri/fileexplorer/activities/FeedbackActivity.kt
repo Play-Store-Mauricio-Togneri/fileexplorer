@@ -63,6 +63,7 @@ import com.mauriciotogneri.fileexplorer.R
 import com.mauriciotogneri.fileexplorer.data.util.AnalyticsTracker
 import com.mauriciotogneri.fileexplorer.data.util.ErrorReporter
 import com.mauriciotogneri.fileexplorer.data.util.isNetworkError
+import com.mauriciotogneri.fileexplorer.ui.components.ButtonsOnlyDialogProperties
 import com.mauriciotogneri.fileexplorer.ui.screens.main.MainViewModel
 import com.mauriciotogneri.fileexplorer.ui.theme.AppBarTitleStyle
 import com.mauriciotogneri.fileexplorer.ui.theme.FileExplorerTheme
@@ -414,6 +415,7 @@ internal fun FeedbackScreen(
                 viewModel.trackDiscardDialogChoice("keep_editing")
                 showDiscardDialog = false
             },
+            properties = ButtonsOnlyDialogProperties,
             title = {
                 Text(
                     text = stringResource(R.string.feedback_discard_title),

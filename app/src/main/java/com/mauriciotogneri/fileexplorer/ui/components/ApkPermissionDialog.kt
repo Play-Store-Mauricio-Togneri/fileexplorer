@@ -31,10 +31,13 @@ fun ApkPermissionDialog(
         AnalyticsTracker.trackApkPermissionDialogShown(source)
     }
 
-    BasicAlertDialog(onDismissRequest = {
-        AnalyticsTracker.trackApkPermissionDialogCancelled(source)
-        onDismiss()
-    }) {
+    BasicAlertDialog(
+        onDismissRequest = {
+            AnalyticsTracker.trackApkPermissionDialogCancelled(source)
+            onDismiss()
+        },
+        properties = ButtonsOnlyDialogProperties
+    ) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

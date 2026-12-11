@@ -28,7 +28,7 @@ Two scripts, both static, both seconds. Run them first; they do the work that do
 judgment.
 
 ```bash
-./scripts/check-tests.sh            # the CI guard — fails on eight unambiguous defects
+./scripts/check-tests.sh            # the CI guard — fails on nine unambiguous defects
 python3 scripts/audit_tests.py      # the audit report — no finding fails it, every line is a candidate
 ```
 
@@ -38,9 +38,11 @@ production's; a Compose matcher carrying a literal that `strings.xml` also defin
 `substring = true` matcher whose literal is a whole word of a translatable string or plural; a
 `fetchSemanticsNodes()` result computed and discarded; an `assumeTrue`/`assumeFalse` (in either test
 tree) that calls any production symbol, so a broken production answer would skip its own tests
-instead of failing them; an instrumentation test that touches no Android API; and a context-only
-instrumentation test that does not say why it needs a device. **If it passes, that tells you only
-that those eight shapes are absent.** If it fails, fix those first — no judgment required.
+instead of failing them; an instrumentation test that touches no Android API; a context-only
+instrumentation test that does not say why it needs a device; and, in app code rather than tests, a
+dialog that does not pass `properties = ButtonsOnlyDialogProperties`, so back or a tap outside would
+close it. **If it passes, that tells you only that those nine shapes are absent.** If it fails, fix
+those first — no judgment required.
 
 `audit_tests.py` prints six sections, each runnable alone
 (`python3 scripts/audit_tests.py coverage duplicates`):

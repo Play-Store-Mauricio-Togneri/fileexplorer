@@ -74,7 +74,7 @@ fun RenameDialog(
     val hasCollision = isBasicValid && existingNames.contains(newName)
     val isValid = isBasicValid && !hasCollision
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    BasicAlertDialog(onDismissRequest = onDismiss, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

@@ -2,7 +2,7 @@
 """
 Reporting pass for the `audit-tests` skill.
 
-`check_tests.py` is the CI guard: it fails the build on eight unambiguous defects. This script is the
+`check_tests.py` is the CI guard: it fails the build on nine unambiguous defects. This script is the
 opposite — no finding it prints ever fails the run, and every line it prints is a *candidate* that
 needs a human or an agent to judge. Keep the two separate: a heuristic that becomes reliable enough
 to block on should move into check_tests.py, and everything else belongs here. It exits non-zero

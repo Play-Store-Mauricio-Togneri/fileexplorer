@@ -104,6 +104,7 @@ import com.mauriciotogneri.fileexplorer.R
 import com.mauriciotogneri.fileexplorer.data.model.PdfPageSize
 import com.mauriciotogneri.fileexplorer.data.util.AnalyticsTracker
 import com.mauriciotogneri.fileexplorer.data.util.PdfViewerSupport
+import com.mauriciotogneri.fileexplorer.ui.components.ButtonsOnlyDialogProperties
 import com.mauriciotogneri.fileexplorer.ui.components.DeleteConfirmDialog
 import com.mauriciotogneri.fileexplorer.ui.components.PdfPasswordDialog
 import com.mauriciotogneri.fileexplorer.ui.components.ViewerMessage
@@ -763,7 +764,7 @@ private fun GoToPageDialog(
         keyboardController?.show()
     }
 
-    BasicAlertDialog(onDismissRequest = onDismiss) {
+    BasicAlertDialog(onDismissRequest = onDismiss, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

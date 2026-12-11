@@ -156,6 +156,10 @@ failure. It only knows what the code tells it:
   launch the operation with `launchWithDelayedProgress` and report through its `DelayedProgress`,
   never by writing the dialog's state directly. No item-count rules — the delay decides. The screen
   stays usable meanwhile, so an operation must never show, update or close a newer one's dialog
+- A dialog closes only through its own buttons: pass `properties = ButtonsOnlyDialogProperties` to
+  every `AlertDialog`/`BasicAlertDialog`/`Dialog`, so neither a tap outside nor the back button
+  dismisses it. Every dialog therefore needs a button that closes it. `./scripts/check-tests.sh`
+  fails on a dialog without it. Bottom sheets are exempt and keep their usual dismissal
 
 ### Media Index (Gallery) Sync
 

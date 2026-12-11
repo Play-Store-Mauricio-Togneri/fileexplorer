@@ -31,7 +31,7 @@ fun OperationProgressDialog(
     progress: OperationProgress,
     onCancel: () -> Unit
 ) {
-    BasicAlertDialog(onDismissRequest = {}) {
+    BasicAlertDialog(onDismissRequest = {}, properties = ButtonsOnlyDialogProperties) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh

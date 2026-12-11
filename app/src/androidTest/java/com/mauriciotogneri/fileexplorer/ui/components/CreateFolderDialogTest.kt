@@ -1,6 +1,13 @@
 package com.mauriciotogneri.fileexplorer.ui.components
 
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,7 +15,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.mauriciotogneri.fileexplorer.R
 import com.mauriciotogneri.fileexplorer.ui.theme.FileExplorerTheme
 import org.junit.Assert.assertEquals
@@ -205,6 +214,68 @@ class CreateFolderDialogTest {
         composeTestRule.waitForIdle()
 
         assertTrue(dismissed)
+    }
+
+    /**
+     * Dialogs close only through their own buttons, so a stray tap cannot throw away a typed name.
+     * The tap lands near the top of the screen, clear of the centred dialog and of the keyboard it
+     * raises.
+     */
+    @Test
+    fun createFolderDialog_tapOutside_staysOpen() {
+        showDismissibleCreateFolderDialog()
+
+        val metrics = composeTestRule.activity.resources.displayMetrics
+        tapScreen(x = metrics.widthPixels / 2f, y = metrics.heightPixels / 10f)
+        composeTestRule.waitForIdle()
+
+        val title = composeTestRule.activity.getString(R.string.action_create_folder)
+        composeTestRule.onNodeWithText(title).assertIsDisplayed()
+    }
+
+    /**
+     * Pressed twice: the dialog raises the keyboard, and the first press may only close it. Pressed
+     * unconditionally, so that a dialog which does close lets the second press finish the activity
+     * and the assertion below report it, rather than Espresso throwing first.
+     */
+    @Test
+    fun createFolderDialog_back_staysOpen() {
+        showDismissibleCreateFolderDialog()
+
+        Espresso.pressBackUnconditionally()
+        Espresso.pressBackUnconditionally()
+        composeTestRule.waitForIdle()
+
+        val title = composeTestRule.activity.getString(R.string.action_create_folder)
+        composeTestRule.onNodeWithText(title).assertIsDisplayed()
+    }
+
+    /** Shown the way screens show it: a dismiss request removes it. */
+    private fun showDismissibleCreateFolderDialog() {
+        composeTestRule.setContent {
+            FileExplorerTheme {
+                var showing by remember { mutableStateOf(true) }
+                if (showing) {
+                    CreateFolderDialog(
+                        existingNames = emptySet(),
+                        onDismiss = { showing = false },
+                        onCreate = {}
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun tapScreen(x: Float, y: Float) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val downTime = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            automation.injectInputEvent(event, true)
+            event.recycle()
+        }
     }
 
     @Test

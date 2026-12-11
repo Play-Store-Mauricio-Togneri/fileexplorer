@@ -6,7 +6,7 @@ These exist because the suite once accumulated ~8k lines of tests that asserted 
 private @Composable replicas of production screens rather than the screens themselves.
 Those tests stayed green while production drifted away from them. The checks below make
 that failure mode, and the four others found alongside it, impossible to reintroduce
-silently.
+silently. One further check reads app code: every dialog must close only through its buttons.
 
 Run via scripts/check-tests.sh (which scripts/unit-tests.sh and
 scripts/instrumentation-tests-chunk.sh call before running their suites).
@@ -810,12 +810,47 @@ def check_no_production_answer_assumptions() -> bool:
     )
 
 
+# A Compose dialog call — not a declaration (`fun AlertDialog(`), not a composable whose name only
+# ends in "Dialog" (`CreateFolderDialog(`), which the word boundary rules out.
+DIALOG_CALL = re.compile(r"(?<!fun )\b(?:AlertDialog|BasicAlertDialog|Dialog)\s*\(")
+BUTTONS_ONLY_ARGUMENT = re.compile(r"\bproperties\s*=\s*ButtonsOnlyDialogProperties\b")
+
+
+def check_dialogs_close_only_through_buttons() -> bool:
+    """
+    Every dialog in the app closes only through its own buttons. Compose's default lets a tap
+    outside or the back button dismiss it, so a dialog that forgets the shared properties silently
+    goes back to that, and no test of its own would notice.
+
+    This one reads app code, not tests: the rule belongs to the app, and this is where it is kept.
+    """
+    hits = []
+    for path in sorted(MAIN.rglob("*.kt")):
+        text = path.read_text(encoding="utf-8")
+        code = blank(text, strings=True)
+        for match in DIALOG_CALL.finditer(code):
+            if not BUTTONS_ONLY_ARGUMENT.search(_argument_list(code, match.start())):
+                hits.append(f"{rel(path)}:{line_of(text, match.start())}: {snippet(text, match)}")
+    return report(
+        "Dialogs close only through their buttons",
+        hits,
+        [
+            "Pass `properties = ButtonsOnlyDialogProperties` (ui/components/DialogDefaults.kt).",
+            "Without it a tap outside or the back button closes the dialog.",
+        ],
+    )
+
+
 def main() -> int:
     # rglob on a missing directory yields nothing rather than raising, so a moved or renamed
     # source set would turn every check into a no-op that prints OK and exits 0.
     if not kotlin_files():
         print(f"{RED}No Kotlin sources under {rel(ANDROID_TEST)} — "
               f"the guards would inspect nothing.{RESET}")
+        return 1
+    if not list(MAIN.rglob("*.kt")):
+        print(f"{RED}No Kotlin sources under {rel(MAIN)} — "
+              f"the dialog check would inspect nothing.{RESET}")
         return 1
     checks = [
         check_no_test_composables,
@@ -826,6 +861,7 @@ def main() -> int:
         check_no_production_answer_assumptions,
         check_instrumentation_tests_need_a_device,
         check_context_only_tests_say_why,
+        check_dialogs_close_only_through_buttons,
     ]
     ok = all([check() for check in checks])
     print()

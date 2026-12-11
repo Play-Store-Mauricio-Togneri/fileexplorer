@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Structural guards for the instrumentation suite. See scripts/check_tests.py for what each
-# check enforces and why.
+# Structural guards for the instrumentation suite, plus the dialog rule for app code. See
+# scripts/check_tests.py for what each check enforces and why.
 
 set -euo pipefail
 
